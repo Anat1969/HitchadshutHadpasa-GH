@@ -152,5 +152,6 @@ $('dlStl').onclick = () => download('stl'); $('dl3mf').onclick = () => download(
 $('navStandard').onclick = e => { e.preventDefault(); $('standard').showModal(); };
 fixed(); controls(); resize();
 plans = (await ask('init')).plans;
+{ const byNumber = plans.find(p => p.number === S.slug); if(byNumber) S.slug = byNumber.slug; }   // קישור מאפליקציה אחרת מגיע עם מספר התוכנית
 if(!plans.some(p => p.slug === S.slug)) S.slug = '112-101-02-3';   // הדוגמה: המרינה
 run();
