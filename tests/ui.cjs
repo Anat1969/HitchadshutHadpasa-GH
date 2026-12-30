@@ -1,0 +1,25 @@
+// בדיקת המסך: node tests/ui.cjs  (מגיש את הריפו בעצמו, פותח את המרינה, מוריד STL ובודק אותו)
+const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '..'), T = { '.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.json':'application/json', '.wasm':'application/wasm', '.svg':'image/svg+xml', '.png':'image/png', '.geojson':'application/json', '.webmanifest':'application/json' };
+const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if(p === '/') p = '/index.html'; const f = path.join(ROOT, p);
+  if(!f.startsWith(ROOT) || !fs.existsSync(f)){ r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type':T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(4311);
+(async () => {
+  const b = await chromium.launch(), pg = await b.newPage({ viewport:{ width:1440, height:900 } }), errs = [];
+  pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if(m.type() === 'error' && !/ai-menu|appofapp|ERR_|Failed to load resource/.test(m.text())) errs.push(m.text()); });
+  const ok = (c, m) => { if(!c){ console.log('נכשל:', m); process.exitCode = 1; } };
+  await pg.goto('http://localhost:4311/'); await pg.waitForFunction(() => document.body.dataset.ready, null, { timeout:60000 });
+  ok((await pg.textContent('#title')).includes('המרינה'), 'ברירת המחדל היא המרינה');
+  ok((await pg.locator('.plan').count()) === 28, '28 תוכניות ברשימה');
+  ok((await pg.textContent('#facts')).includes('בחתיכה אחת'), 'נכנס בחתיכה אחת');
+  ok(await pg.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), 'המסך בלי גלילה');
+  const [dl] = await Promise.all([pg.waitForEvent('download'), pg.click('#dlStl')]); const f = await dl.path(), u = fs.readFileSync(f);
+  ok(dl.suggestedFilename() === '112-101-02-3-1-5000.stl', 'שם הקובץ'); ok(u.length === 84 + u.readUInt32LE(80) * 50 && u.length > 100000, 'STL תקין');
+  const [d3] = await Promise.all([pg.waitForEvent('download'), pg.click('#dl3mf')]); ok(fs.readFileSync(await d3.path()).slice(0, 2).toString() === 'PK', '3MF תקין');
+  await pg.selectOption('#scale', '2000'); await pg.waitForFunction(() => document.body.dataset.ready.includes(':2000:'));
+  ok((await pg.textContent('#facts')).includes('אריחים'), 'קנה מידה גדול מהמשטח מדווח כאריחים');
+  await pg.click('.plan:has-text("נאות ספיר")'); await pg.waitForFunction(() => document.body.dataset.ready.startsWith('tamal-2024'));
+  ok(location => true, ''); ok((await pg.textContent('#details')).includes('קווי קומות'), 'רשימת הפרטים');
+  ok(!errs.length, 'שגיאות בדף: ' + errs.join(' | '));
+  console.log(process.exitCode ? 'בדיקת המסך נכשלה' : 'בדיקת המסך עברה');
+  await b.close(); srv.close();
+})().catch(e => { console.log('נכשל:', e.message); process.exit(1); });

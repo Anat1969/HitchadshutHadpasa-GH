@@ -1,0 +1,39 @@
+{
+ "plan": "112/101/02/3",
+ "title": "המרינה",
+ "scale": 2500,
+ "printer": "350",
+ "angle": 75,
+ "size_mm": [
+  310.1,
+  319.2,
+  45.3
+ ],
+ "fits": true,
+ "tiles": {
+  "nx": 1,
+  "ny": 1
+ },
+ "printed": [
+  "ground",
+  "paths",
+  "blue",
+  "volumes",
+  "roofs",
+  "trees",
+  "label"
+ ],
+ "notes": [
+  "ל-21 מבנים קיימים אין גובה ב-OpenStreetMap: הגובה הוערך."
+ ],
+ "stats": {
+  "volumeCm3": 332.1639001307736,
+  "grams": 212.6896411269164,
+  "hours": 7.1468293389420845,
+  "meters": 70.18758157188242,
+  "tris": 44464,
+  "bodies": 1,
+  "watertight": true,
+  "genus": 0
+ }
+}

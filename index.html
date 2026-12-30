@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מדפיסים תוכנית</title>
+<meta name="description" content="כל תוכנית באשדוד כקובץ אחד להדפסה בתלת-ממד: קנה מידה אחיד, גוף אטום, וחיסכון בזמן ובחומר.">
+<meta property="og:title" content="מדפיסים תוכנית">
+<meta property="og:description" content="כל תוכנית באשדוד כקובץ אחד להדפסה בתלת-ממד: קנה מידה אחיד, גוף אטום, וחיסכון בזמן ובחומר.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css">
+<script src="https://appofapp-gh.vercel.app/ai-menu.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./" aria-label="דף הבית">
+    <img src="icon.svg" alt="" width="26" height="26"><span>מדפיסים תוכנית</span>
+  </a>
+  <nav class="nav">
+    <a href="https://hitchadshut.vercel.app/city" target="_blank" rel="noopener">מודל העיר</a>
+    <a href="#standard" id="navStandard">תקן ההדפסה</a>
+  </nav>
+  <span class="spacer"></span>
+  <ai-menu></ai-menu>
+  <a class="city" href="https://www.ashdod.muni.il" target="_blank" rel="noopener"><img src="ashdod-logo.png" alt="עיריית אשדוד" height="34"></a>
+</header>
+
+<main class="app">
+  <aside class="plans" aria-label="תוכניות">
+    <h2>תוכנית</h2>
+    <input id="search" class="input" type="search" placeholder="חיפוש לפי שם או מספר" autocomplete="off">
+    <div id="planList" class="plan-list" role="listbox"></div>
+  </aside>
+
+  <section class="stage">
+    <div class="headline">
+      <h1 id="title">בוחרים תוכנית, ומקבלים קובץ אחד להדפסה</h1>
+      <p id="subtitle">הנפחים, הקרקע והקו הכחול בגוף אטום אחד, בקנה המידה הגדול ביותר שנכנס למדפסת.</p>
+    </div>
+    <div id="view" class="view" tabindex="0" aria-label="תצוגה מקדימה של המודל">
+      <div id="busy" class="busy" hidden>בונה את הגוף</div>
+      <div class="view-tools">
+        <div class="seg" role="group" aria-label="מצב">
+          <span class="seg-name">מצב</span>
+          <button data-state="planned" class="on">מתוכנן</button>
+          <button data-state="existing">היום</button>
+        </div>
+        <div class="seg" role="group" aria-label="תצוגה">
+          <span class="seg-name">תצוגה</span>
+          <button data-look="use" class="on">צבעי הייעוד</button>
+          <button data-look="print">כפי שיודפס</button>
+          <button data-look="under">תחתית</button>
+        </div>
+      </div>
+      <div id="legend" class="legend"></div>
+      <div id="bed" class="bed-note"></div>
+    </div>
+  </section>
+
+  <aside class="print" aria-label="הדפסה">
+    <h2>הדפסה</h2>
+    <label class="field"><span>מדפסת (משטח, מ"מ)</span><select id="printer" class="input"></select></label>
+    <label class="field"><span>קנה מידה</span><select id="scale" class="input"></select></label>
+    <div id="facts" class="facts"></div>
+    <div class="actions">
+      <button id="dlStl" class="btn primary" disabled>הורדת STL</button>
+      <button id="dl3mf" class="btn" disabled>הורדת 3MF בצבעי הייעוד</button>
+    </div>
+    <h3>מה מודפס בקנה המידה הזה</h3>
+    <ul id="details" class="details"></ul>
+    <div id="notes" class="notes"></div>
+    <details class="more"><summary>מה לא מודפס, ולמה</summary><ul id="notPrinted"></ul></details>
+    <details class="more"><summary>הגדרות חיתוך מומלצות</summary><div id="slicer"></div></details>
+    <details class="more"><summary>מקורות</summary><div id="sources"></div></details>
+  </aside>
+</main>
+
+<dialog id="standard" class="sheet">
+  <form method="dialog"><button class="btn close">סגירה</button></form>
+  <h2>תקן ההדפסה</h2>
+  <div id="standardBody"></div>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
