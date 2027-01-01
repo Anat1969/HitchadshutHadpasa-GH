@@ -10,7 +10,11 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split
   await pg.goto('http://localhost:4311/'); await pg.waitForFunction(() => document.body.dataset.ready, null, { timeout:60000 });
   ok((await pg.textContent('#title')).includes('המרינה'), 'ברירת המחדל היא המרינה');
   ok((await pg.locator('.topic').count()) === 3, 'שלוש לשוניות של סוג התוכנית'); ok((await pg.locator('.plan').count()) > 0 && (await pg.locator('.topic.on').count()) === 1, 'הרשימה מסוננת לפי הלשונית הנבחרת');
-  ok((await pg.textContent('#facts')).includes('בחתיכה אחת'), 'נכנס בחתיכה אחת');
+  ok((await pg.textContent('#facts')).includes('לוח וחלקים נשלפים'), 'ברירת המחדל: מודל פריק לפי ייעוד');
+  { const [dz] = await Promise.all([pg.waitForEvent('download'), pg.click('#dlStl')]); ok(dz.suggestedFilename() === '112-101-02-3-1-5000-stl.zip', 'קובצי STL של המודל הפריק');
+    const [d3] = await Promise.all([pg.waitForEvent('download'), pg.click('#dl3mf')]); ok(fs.readFileSync(await d3.path()).slice(0, 2).toString() === 'PK', '3MF של המודל הפריק'); }
+  await pg.evaluate(() => { document.body.dataset.ready = ''; }); await pg.click('[data-split="0"]'); await pg.waitForFunction(() => document.body.dataset.ready, null, { timeout:60000 });
+  ok((await pg.textContent('#facts')).includes('בחתיכה אחת'), 'גוף אחד: נכנס בחתיכה אחת');
   ok(await pg.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), 'המסך בלי גלילה');
   const [dl] = await Promise.all([pg.waitForEvent('download'), pg.click('#dlStl')]); const f = await dl.path(), u = fs.readFileSync(f);
   ok(dl.suggestedFilename() === '112-101-02-3-1-5000.stl', 'שם הקובץ'); ok(u.length === 84 + u.readUInt32LE(80) * 50 && u.length > 100000, 'STL תקין');

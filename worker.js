@@ -4,7 +4,8 @@ import { createEngine } from './lib/print-engine.mjs';
 import { loadPlans, decodeContext } from './lib/plans.mjs';
 import { toSTL, to3MF, zip } from './lib/export.mjs';
 import { PRINTERS } from './lib/print-standard.mjs';
-import { partList, siteGroups } from './lib/parts.mjs';
+import { partList, siteGroups, tabaGroups } from './lib/parts.mjs';
+import { lotCat } from './lib/print-engine.mjs';
 import { buildSite } from './lib/site-engine.mjs';
 import { to3MFGroups } from './lib/export.mjs';
 import { wgsToItm } from './lib/itm.mjs';
@@ -54,12 +55,12 @@ self.onmessage = async e => {
           hasCtx:false, realSize:m.realSize, context:null, filaments:m.filaments, counts:m.counts, swaps:m.swaps, layers:m.layers, picks:m.picks, frame:m.frameRings, ghostOut:m.ghostOut,
           rights:tp ? await rights(tp.slug) : null, tabaNumber:plan.taba }, parts, ghost });
       }
-      const m = engine.build(plan, x.ctx, x.lots, { printer, scale:o.scale, state:o.state });
+      const m = engine.build(plan, x.ctx, x.lots, { printer, scale:o.scale, state:o.state, split:o.split !== false });
       last = { m, printer, o };
       const parts = partList(m, engine).map(p => ({ key:p.key, name:p.name, color:p.color, positions:p.mesh.positions, numProp:p.mesh.numProp, indices:p.mesh.indices }));
       return self.postMessage({ id, model:{ scale:m.scale, autoScale:m.autoScale, angle:m.angle, size:m.size, fits:m.fits, tiles:m.tiles, used:m.used, notes:m.notes, stats:m.stats,
-        hasCtx:m.hasCtx, realSize:m.realSize, context:x.ctx ? { source:x.ctx.source, fetched:x.ctx.fetched, license:x.ctx.license } : null,
-        picks:o.state === 'existing' ? [] : plan.volumes.map(v => ({ key:'use:' + v.cat, cat:v.cat, lots:[v.lot], base:v.base, top:v.top, rings:[v.ring.map(m.toMM)] })), rights:await rights(plan.slug), tabaNumber:plan.number }, parts });
+        hasCtx:m.hasCtx, realSize:m.realSize, split:m.split, lotNotes:[], context:x.ctx ? { source:x.ctx.source, fetched:x.ctx.fetched, license:x.ctx.license } : null,
+        picks:o.state === 'existing' ? [] : plan.volumes.map(v => ({ key:'use:' + v.cat, cat:v.cat, lots:[v.lot], base:v.base, top:v.top, rings:[v.ring.map(m.toMM)] })).concat(o.state === 'existing' || !x.lots ? [] : x.lots.features.filter(f => f.geometry && lotCat(f.properties.use || f.properties.mavat_name)).flatMap(f => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).map(pg => ({ key:'lot:' + lotCat(f.properties.use || f.properties.mavat_name), name:f.properties.use || f.properties.mavat_name, lots:[f.properties.lot ?? f.properties.num ?? null], rings:[pg[0].map(m.toMM)] })))), rights:await rights(plan.slug), tabaNumber:plan.number }, parts });
     }
     if(type === 'file' && last){
       const { m, printer } = last, name = `${m.plan.slug}-1-${m.scale}`;
@@ -68,6 +69,9 @@ self.onmessage = async e => {
         return self.postMessage({ id, name:name + '-stl.zip', bytes:zip([{ name:`${name}-luach.stl`, data:toSTL(engine.mesh(m.plate), m.plan.number) },
           ...m.bodies.map((q, i) => ({ name:`${name}-binyan-${i + 1}.stl`, data:toSTL(engine.mesh(m.parts[q]), m.plan.number) }))]) });
       }
+      if(m.split){ const g = tabaGroups(m, engine);
+        if(o.format === '3mf') return self.postMessage({ id, name:name + '.3mf', bytes:to3MFGroups(g, `${m.plan.title} ${m.plan.number} 1:${m.scale}`) });
+        return self.postMessage({ id, name:name + '-stl.zip', bytes:zip([{ name:`${name}-luach.stl`, data:toSTL(engine.mesh(m.plate), m.plan.number) }, ...g.slice(1).map(x => ({ name:`${name}-${x.key.slice(4)}.stl`, data:toSTL(x.parts[0].mesh, m.plan.number) }))]) }); }
       if(o.format === '3mf') return self.postMessage({ id, name:name + '.3mf', bytes:to3MF(partList(m, engine), `${m.plan.title} 1:${m.scale}`) });
       const tiles = engine.tile(m, printer);
       if(tiles.length === 1) return self.postMessage({ id, name:name + '.stl', bytes:toSTL(engine.mesh(m.solid), m.plan.number) });

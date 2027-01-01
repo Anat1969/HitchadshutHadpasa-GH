@@ -14,7 +14,7 @@ worker.onmessage = e => { const w = waiting.get(e.data.id); if(w){ waiting.delet
 const ask = (type, o) => new Promise((ok, no) => { const id = ++seq; waiting.set(id, { ok, no }); worker.postMessage({ id, type, o }); });
 
 const url = new URLSearchParams(location.search);
-const S = { slug:url.get('plan') || '', printer:url.get('printer') || DEFAULT_PRINTER, scale:url.get('scale') || 'auto', state:url.get('state') || 'planned', look:url.get('look') || 'use', cmp:url.get('cmp') || 'none', topic:'', layers:{} };
+const S = { slug:url.get('plan') || '', printer:url.get('printer') || DEFAULT_PRINTER, scale:url.get('scale') || 'auto', state:url.get('state') || 'planned', look:url.get('look') || 'use', cmp:url.get('cmp') || 'none', split:url.get('split') !== '0', topic:'', layers:{} };
 let plans = [], model = null, parts = [], ghost = [], job = 0;
 // צבע לכל סוג תוכנית: עוזר להתמצא, וחוזר בלשונית, בתוכנית הנבחרת ובקו שמעל הכותרת
 const TOPIC = { site:{ color:'#9a6b2f', hint:'לפי שרטוטי האדריכל' }, renewal:{ color:BLUE_LINE, hint:'לפי הוראות התב"ע' }, taba:{ color:'#5b6b62', hint:'לפי הוראות התב"ע' } };
@@ -106,7 +106,7 @@ function card(pick){
     const hit = ray.intersectObjects(group.children, false)[0]; if(!hit || !hit.object.userData.key) return card(null);
     const u = hit.object.userData, x = hit.point.x - u.dx, y = -hit.point.z;
     let pick = model.picks.find(q => q.key === u.key && !q.taba && u.key.startsWith('bld:'));
-    if(!pick){ const here = model.picks.filter(q => !!q.taba === !!u.taba && !q.key.startsWith('bld:') && q.rings.some(g => inside(g, x, y))); pick = here.find(q => q.key === u.key) || (u.key.startsWith('use:') || u.taba ? here[0] : null); }
+    if(!pick){ const here = model.picks.filter(q => !!q.taba === !!u.taba && !q.key.startsWith('bld:') && q.rings.some(g => inside(g, x, y))); pick = here.find(q => q.key === u.key) || (u.key.startsWith('use:') || u.key.startsWith('lot:') || u.taba ? here.find(q => q.key.startsWith('use:')) || here[0] : null); }
     card(pick || null);
   });
 }
@@ -136,6 +136,7 @@ function controls(){
   const cur = plans.find(x => x.slug === S.slug); if(cur){ document.body.style.setProperty('--topic', (TOPIC[cur.group] || TOPIC.taba).color); }
   document.body.classList.toggle('is-site', site);
   document.querySelectorAll('[data-cmp]').forEach(b => b.classList.toggle('on', b.dataset.cmp === S.cmp));
+  document.querySelectorAll('[data-split]').forEach(b => b.classList.toggle('on', (b.dataset.split === '1') === S.split));
   if(plans.length){ if(site && S.look === 'under') S.look = 'use'; if(!site && S.look === 'plate') S.look = 'use'; }
   document.querySelectorAll('[data-state]').forEach(b => b.classList.toggle('on', b.dataset.state === S.state));
   document.querySelectorAll('[data-look]').forEach(b => b.classList.toggle('on', b.dataset.look === S.look));
@@ -150,22 +151,22 @@ function panel(){
   const [x, y, z] = model.size, st = model.stats, h = Math.floor(st.hours), m = Math.round((st.hours - h) * 60);
   related(p);
   if(model.kind === 'site') return sitePanel(p, x, y, z, st, h, m);
-  const fit = model.fits ? '<b class="ok">נכנס למשטח, בחתיכה אחת</b>' : `<b class="bad">גדול מהמשטח: ${model.tiles.nx * model.tiles.ny} אריחים</b>`;
+  const fit = model.split ? '<b class="ok">נכנס למשטח: לוח וחלקים נשלפים</b>' : model.fits ? '<b class="ok">נכנס למשטח, בחתיכה אחת</b>' : `<b class="bad">גדול מהמשטח: ${model.tiles.nx * model.tiles.ny} אריחים</b>`;
   $('facts').innerHTML = `
     <div class="fact wide">${fit}<span>${num(x)} × ${num(y)} × ${num(z)} מ"מ${model.angle ? `, מסובב ${model.angle}° כדי להיכנס` : ''}</span></div>
     <div class="fact"><b>${h ? h + ' ש\' ' : ''}${m} ד'</b><span>זמן הדפסה, הערכה</span></div>
     <div class="fact"><b>${num(st.grams)} גרם</b><span>חומר, הערכה (${num(st.meters, 1)} מ' חוט)</span></div>
-    <div class="fact"><b class="${st.watertight ? 'ok' : 'bad'}">${st.watertight ? 'אטום' : 'לא אטום'}</b><span>גוף אחד, ${num(st.tris)} משולשים</span></div>
+    <div class="fact"><b class="${st.watertight ? 'ok' : 'bad'}">${st.watertight ? 'אטום' : 'לא אטום'}</b><span>${model.split ? `לוח אחד ו-${num(st.pieces)} חלקים נשלפים` : `גוף אחד, ${num(st.tris)} משולשים`}</span></div>
     <div class="fact"><b>${num(1000 / model.scale * 10, 1)} מ"מ</b><span>שווים 10 מ' במציאות</span></div>`;
   $('details').innerHTML = DETAILS.map(d => `<li class="${model.used.includes(d.id) ? '' : 'off'}"><span>${d.label}<small>${model.used.includes(d.id) ? d.source : d.when}</small></span></li>`).join('');
-  $('notes').innerHTML = [...model.notes, p.missing ? 'חסר במודל: ' + p.missing : ''].filter(Boolean).map(n => `<p>${n}</p>`).join('');
+  $('notes').innerHTML = [model.split ? 'כל ייעוד מודפס בנפרד, בחוט שלו: בלי החלפות חוט בגובה. בלוח, הצבעים רק בשכבות העליונות.' : '', ...model.notes, p.missing ? 'חסר במודל: ' + p.missing : ''].filter(Boolean).map(n => `<p>${n}</p>`).join('');
   $('sources').innerHTML = `<span>הנפחים: ${p.src || 'מודל התוכנית ב"מה נבנה סביבי" (נפחי התב"ע, חלקם הערכה).'}</span>` +
     (model.context ? `<span>הקרקע והקיים: ${model.context.source}, ${model.context.fetched}. ${model.context.license}.</span>` : '') + '<span>רוחב הכבישים לפי סוג הכביש, הערכה.</span>';
-  $('legend').innerHTML = S.look === 'use' ? parts.map(q => `<span><i style="background:${q.color}"></i>${q.name}${q.key.startsWith('use:') && ROOF[q.key.slice(4)] && ROOF[q.key.slice(4)].kind !== 'flat' && model.used.includes('roofs') ? ' · ' + ROOF[q.key.slice(4)].label : ''}</span>`).join('')
+  $('legend').innerHTML = S.look === 'use' ? parts.filter(q => !(q.key.startsWith('lot:') || q.key.startsWith('fix:')) || !parts.some(z => z.key === 'use:' + q.key.slice(4))).map(q => `<span><i style="background:${q.color}"></i>${q.name}${q.key.startsWith('use:') && ROOF[q.key.slice(4)] && ROOF[q.key.slice(4)].kind !== 'flat' && model.used.includes('roofs') ? ' · ' + ROOF[q.key.slice(4)].label : ''}</span>`).join('') + (parts.some(q => q.key.startsWith('lot:')) ? '<span class="wide">הקרקע של כל מגרש: גוון בהיר של צבע הייעוד שלו.</span>' : '')
     : S.look === 'under' ? '<span>התחתית: מספר התוכנית, קנה המידה, סרגל וחץ צפון, חרוטים במראה</span>' : '<span>חוט בצבע אחד: הייעוד נקרא מחתימת הגג, והקרקע מהמפלסים</span>';
   const pr = PRINTERS.find(q => q.id === S.printer); $('bed').textContent = S.look === 'under' ? '' : `המשטח האפור: ${pr.x} × ${pr.y} מ"מ`;
-  $('dlStl').disabled = $('dl3mf').disabled = false; $('dl3mf').textContent = 'קובץ הדפסה בצבעי הייעוד'; fixed(); $('legend').classList.remove('dense'); $('layersBox').hidden = true;
-  $('dlStl').textContent = model.fits ? 'קובץ הדפסה בצבע אחד' : `${model.tiles.nx * model.tiles.ny} אריחים בצבע אחד`;
+  $('dlStl').disabled = $('dl3mf').disabled = false; $('dl3mf').textContent = model.split ? 'קובץ הדפסה בצבעי הייעוד: לוח וחלקים' : 'קובץ הדפסה בצבעי הייעוד'; fixed(); $('legend').classList.remove('dense'); $('layersBox').hidden = true;
+  $('dlStl').textContent = model.split ? 'קובצי הדפסה בצבע אחד' : model.fits ? 'קובץ הדפסה בצבע אחד' : `${model.tiles.nx * model.tiles.ny} אריחים בצבע אחד`;
   $('fileHelp').innerHTML = FILE_HELP; $('bed').textContent += S.look === 'under' ? '' : ' · לחיצה על נפח: הזכויות שלו';
 }
 // הקשר בין תב"ע לתוכניות הבינוי שבתוכה: רואים מה יש, ועוברים בלחיצה
@@ -229,11 +230,11 @@ function fixed(){
 async function run(){
   const my = ++job; { const cur = plans.find(p => p.slug === S.slug); if(cur) S.topic = cur.group; } listPlans(); controls();
   const q = new URLSearchParams(); q.set('plan', S.slug); if(S.printer !== DEFAULT_PRINTER) q.set('printer', S.printer); if(S.scale !== 'auto') q.set('scale', S.scale);
-  if(S.state !== 'planned') q.set('state', S.state); if(S.look !== 'use') q.set('look', S.look); if(S.cmp !== 'none') q.set('cmp', S.cmp);
+  if(S.state !== 'planned') q.set('state', S.state); if(S.look !== 'use') q.set('look', S.look); if(S.cmp !== 'none') q.set('cmp', S.cmp); if(!S.split) q.set('split', '0');
   history.replaceState(null, '', '?' + q);
   $('busy').hidden = false; $('dlStl').disabled = $('dl3mf').disabled = true;
   try{
-    const r = await ask('build', { slug:S.slug, printer:S.printer, scale:S.scale, state:S.state, layers:S.layers });
+    const r = await ask('build', { slug:S.slug, printer:S.printer, scale:S.scale, state:S.state, layers:S.layers, split:S.split });
     if(my !== job) return;
     model = r.model; parts = r.parts; ghost = r.ghost || []; card(null); controls(); panel(); show();
     document.body.dataset.ready = S.slug + ':' + model.scale + ':' + S.state + ':' + S.look;
@@ -252,6 +253,7 @@ $('printer').onchange = e => { S.printer = e.target.value; run(); };
 $('scale').onchange = e => { S.scale = e.target.value; run(); };
 document.querySelectorAll('[data-state]').forEach(b => b.onclick = () => { S.state = b.dataset.state; run(); });
 const redraw = () => { card(null); controls(); panel(); show(); const q = new URLSearchParams(location.search); S.cmp !== 'none' ? q.set('cmp', S.cmp) : q.delete('cmp'); S.look !== 'use' ? q.set('look', S.look) : q.delete('look'); history.replaceState(null, '', '?' + q); document.body.dataset.ready = S.slug + ':' + model.scale + ':' + S.state + ':' + S.look; };
+document.querySelectorAll('[data-split]').forEach(b => b.onclick = () => { S.split = b.dataset.split === '1'; run(); });
 document.querySelectorAll('[data-cmp]').forEach(b => b.onclick = () => { S.cmp = b.dataset.cmp; if(S.cmp !== 'none' && S.look === 'plate') S.look = 'use'; redraw(); });
 document.querySelectorAll('[data-look]').forEach(b => b.onclick = () => { S.look = b.dataset.look; controls(); panel(); show(); document.body.dataset.ready = S.slug + ':' + model.scale + ':' + S.state + ':' + S.look; });
 $('dlStl').onclick = () => download('stl'); $('dl3mf').onclick = () => download('3mf');

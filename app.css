@@ -144,3 +144,4 @@ button.rel.on{ background:#fff; color:var(--act); box-shadow:0 1px 3px rgba(0,0,
 .legend .wide{ flex-basis:100%; color:var(--mute); }
 .legend:empty{ display:none; }
 .glossary{ margin:6px 0 0; font-size:13px; } .glossary dt{ font-weight:600; margin-top:6px; } .glossary dd{ margin:0; color:var(--mute); }
+.legend{ max-width:56%; }

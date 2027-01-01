@@ -1,0 +1,59 @@
+{
+ "plan": "תמל/2024",
+ "title": "מתחם נאות ספיר",
+ "scale": 2000,
+ "printer": "256",
+ "angle": 54,
+ "size_mm": [
+  170.3,
+  172,
+  56.5
+ ],
+ "fits": true,
+ "tiles": {
+  "nx": 1,
+  "ny": 1
+ },
+ "printed": [
+  "ground",
+  "paths",
+  "lotuse",
+  "blue",
+  "volumes",
+  "roofs",
+  "floors",
+  "trees",
+  "split",
+  "label"
+ ],
+ "notes": [
+  "ל-18 מבנים קיימים אין גובה ב-OpenStreetMap: הגובה הוערך.",
+  "1 חלקים עליונים צרים מכדי לקבל פין: הם מונחים על החלק שמתחתם."
+ ],
+ "stats": {
+  "volumeCm3": 99.23428353391675,
+  "grams": 75.77344321135324,
+  "hours": 2.546150645542784,
+  "meters": 25.005236259746567,
+  "tris": 39000,
+  "bodies": 1,
+  "split": true,
+  "pieces": 12,
+  "pieceBodies": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   2,
+   1,
+   2,
+   2
+  ],
+  "watertight": true,
+  "genus": -15
+ }
+}

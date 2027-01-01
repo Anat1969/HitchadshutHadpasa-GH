@@ -9,7 +9,7 @@ import { createEngine } from '../lib/print-engine.mjs';
 import { loadPlans, decodeContext } from '../lib/plans.mjs';
 import { toSTL, to3MF, to3MFGroups } from '../lib/export.mjs';
 import { buildSite } from '../lib/site-engine.mjs';
-import { partList as pl2, siteGroups } from '../lib/parts.mjs';
+import { siteGroups, tabaGroups } from '../lib/parts.mjs';
 import { PRINTERS, SCALES, LIMITS } from '../lib/print-standard.mjs';
 import { partList } from '../lib/parts.mjs';
 
@@ -51,6 +51,21 @@ for(const pr of PRINTERS) for(const plan of plans){
   if(m.fits || tiles.length < 2) bad('אריחים: ציפיתי לכמה אריחים');
   for(const t of tiles){ const b = t.solid.boundingBox(); if(b.max[0] - b.min[0] > pr.x || b.max[1] - b.min[1] > pr.y) bad('אריח גדול מהמשטח'); const e = stlClosed(toSTL(engine.mesh(t.solid))); if(e) bad('אריח:', e); }
 }
+// תב"ע פריקה לפי ייעודים: לוח אטום אחד, כל חלק אטום, החלקים לא חודרים ללוח, והקובץ נפתח
+let nSplit = 0, nColored = 0;
+{ const pr = PRINTERS.find(p => p.id === '256');
+  for(const plan of plans){ engine = await createEngine(Module);
+    const m = engine.build(plan, decodeContext(read(`data/context/${plan.slug}.json`)), plan.lotsFile ? read(plan.lotsFile) : null, { printer:pr, scale:'auto', state:'planned', split:true }), tag = `${plan.slug} פריק 1:${m.scale}`; n++;
+    if(Object.keys(m.parts).some(q => q.startsWith('lot:'))) nColored++;
+    for(const a of Object.keys(m.parts).filter(q => q.startsWith('lot:'))) for(const b of Object.keys(m.parts).filter(q => q.startsWith('lot:') && q > a)) if(m.parts[a].intersect(m.parts[b]).volume() > 0.5) bad(tag, 'שני ייעודים על אותה קרקע', a, b);
+    if(!m.split) continue; nSplit++;
+    if(!m.stats.watertight) bad(tag, 'לא אטום'); if(m.stats.bodies !== 1) bad(tag, 'הלוח אינו גוף אחד:', m.stats.bodies);
+    { const e = stlClosed(toSTL(engine.mesh(m.plate))); if(e) bad(tag, 'לוח STL:', e); }
+    for(const q in m.pieces) for(const body of m.pieces[q]){ if(body.intersect(m.plate).volume() > 0.5) bad(tag, q, 'חודר ללוח'); const e = stlClosed(toSTL(engine.mesh(body))); if(e) bad(tag, q, 'STL:', e); }
+    const ps = Object.values(m.pieces).flat(); for(let i = 0; i < ps.length; i++) for(let j = i + 1; j < ps.length; j++) if(ps[i].intersect(ps[j]).volume() > 0.5) bad(tag, 'שני חלקים חודרים זה לזה');
+    const g = tabaGroups(m, engine), z = to3MFGroups(g, plan.title); if(z[0] !== 0x50 || g.length !== 1 + Object.keys(m.pieces).length) bad(tag, '3MF: פריטים');
+  }
+}
 // תוכניות בינוי: לוח אטום אחד, כל בניין גוף אטום אחד, הכול נכנס למשטח, והבניין נכנס לשקע שלו
 const sites = (read('data/sites/index.json') || { sites:[] }).sites;
 for(const s of sites) for(const pr of PRINTERS.filter(p => ['220', '256', 'x2d-dual'].includes(p.id))){
@@ -67,5 +82,5 @@ for(const s of sites) for(const pr of PRINTERS.filter(p => ['220', '256', 'x2d-d
   const fs4 = new Set(Object.values(m.meta).map(x => x.f)); if([...fs4].some(f => ![1, 2, 3, 4].includes(f))) bad(tag, 'חלק בלי חוט');
   const g = siteGroups(m, engine), z = to3MFGroups(g, s.title); if(z[0] !== 0x50 || g.length !== 1 + s.buildings) bad(tag, '3MF: פריטים', g.length);
 }
-console.log(fail ? `נכשלו ${fail} בדיקות` : `עבר: ${n} מודלים, ${plans.length} תוכניות, ${sites.length} תוכניות בינוי, ${PRINTERS.length} מדפסות. פרט מזערי ${LIMITS.minFeature} מ"מ.`);
+console.log(fail ? `נכשלו ${fail} בדיקות` : `עבר: ${n} מודלים, ${plans.length} תוכניות, ${sites.length} תוכניות בינוי, ${nSplit} תב"עות פריקות, ${nColored} עם צבעי ייעוד על הקרקע, ${PRINTERS.length} מדפסות. פרט מזערי ${LIMITS.minFeature} מ"מ.`);
 process.exit(fail ? 1 : 0);
