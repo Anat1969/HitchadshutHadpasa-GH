@@ -28,7 +28,8 @@
 
 <main class="app">
   <aside class="plans" aria-label="תוכניות">
-    <h2>תוכנית</h2>
+    <h2>סוג התוכנית</h2>
+    <div id="topics" class="topics" role="tablist" aria-label="סוג התוכנית"></div>
     <input id="search" class="input" type="search" placeholder="חיפוש לפי שם או מספר" autocomplete="off">
     <div id="planList" class="plan-list" role="listbox"></div>
   </aside>
@@ -42,12 +43,18 @@
     <div id="view" class="view" tabindex="0" aria-label="תצוגה מקדימה של המודל">
       <div id="busy" class="busy" hidden>בונה את הגוף</div>
       <div class="view-tools">
-        <div class="seg taba-only" role="group" aria-label="מצב">
+        <div class="seg main site-only" role="group" aria-label="השוואה לתב&quot;ע">
+          <span class="seg-name">מה רואים</span>
+          <button data-cmp="none" class="on">תוכנית הבינוי</button>
+          <button data-cmp="side">ליד התב"ע</button>
+          <button data-cmp="in">בתוך התב"ע</button>
+        </div>
+        <div class="seg main taba-only" role="group" aria-label="מצב">
           <span class="seg-name">מצב</span>
           <button data-state="planned" class="on">מתוכנן</button>
           <button data-state="existing">היום</button>
         </div>
-        <div class="seg" role="group" aria-label="תצוגה">
+        <div class="seg sub" role="group" aria-label="תצוגה">
           <span class="seg-name">תצוגה</span>
           <button data-look="use" class="on">צבעים</button>
           <button data-look="print">כפי שיודפס</button>
@@ -55,6 +62,7 @@
           <button data-look="plate" class="site-only">הלוח לבד</button>
         </div>
       </div>
+      <aside id="card" class="card" hidden aria-live="polite"></aside>
       <div id="legend" class="legend"></div>
       <div id="bed" class="bed-note"></div>
     </div>
@@ -66,14 +74,21 @@
     <label class="field"><span>קנה מידה</span><select id="scale" class="input"></select></label>
     <div id="facts" class="facts"></div>
     <div class="actions">
-      <button id="dlStl" class="btn primary" disabled>הורדת STL</button>
-      <button id="dl3mf" class="btn" disabled>הורדת 3MF בצבעי הייעוד</button>
+      <button id="dl3mf" class="btn primary" disabled>קובץ הדפסה בצבעים</button>
+      <button id="dlStl" class="btn" disabled>קובץ הדפסה בצבע אחד</button>
+      <p id="fileHelp" class="help"></p>
+    </div>
+    <div id="layersBox" hidden>
+      <h3>שכבות הלוח: מה מודפס</h3>
+      <div id="layers" class="layers"></div>
+      <details class="more"><summary>מה לא תורגם מהתוכנית, ולמה</summary><ul id="leftOut"></ul></details>
     </div>
     <h3>מה מודפס בקנה המידה הזה</h3>
     <ul id="details" class="details"></ul>
     <div id="notes" class="notes"></div>
     <details class="more"><summary>מה לא מודפס, ולמה</summary><ul id="notPrinted"></ul></details>
-    <details class="more"><summary>הגדרות חיתוך מומלצות</summary><div id="slicer"></div></details>
+    <details class="more"><summary>הגדרות מומלצות בתוכנת המדפסת</summary><div id="slicer"></div></details>
+    <details class="more"><summary>מילון: המילים במסך</summary><dl id="glossary" class="glossary"></dl></details>
     <details class="more"><summary>מקורות</summary><div id="sources"></div></details>
   </aside>
 </main>

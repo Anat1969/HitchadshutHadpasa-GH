@@ -9,7 +9,7 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split
   const ok = (c, m) => { if(!c){ console.log('נכשל:', m); process.exitCode = 1; } };
   await pg.goto('http://localhost:4311/'); await pg.waitForFunction(() => document.body.dataset.ready, null, { timeout:60000 });
   ok((await pg.textContent('#title')).includes('המרינה'), 'ברירת המחדל היא המרינה');
-  ok((await pg.locator('.plan').count()) === 29, '28 תוכניות ותוכנית בינוי אחת ברשימה');
+  ok((await pg.locator('.topic').count()) === 3, 'שלוש לשוניות של סוג התוכנית'); ok((await pg.locator('.plan').count()) > 0 && (await pg.locator('.topic.on').count()) === 1, 'הרשימה מסוננת לפי הלשונית הנבחרת');
   ok((await pg.textContent('#facts')).includes('בחתיכה אחת'), 'נכנס בחתיכה אחת');
   ok(await pg.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), 'המסך בלי גלילה');
   const [dl] = await Promise.all([pg.waitForEvent('download'), pg.click('#dlStl')]); const f = await dl.path(), u = fs.readFileSync(f);
@@ -17,7 +17,7 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split
   const [d3] = await Promise.all([pg.waitForEvent('download'), pg.click('#dl3mf')]); ok(fs.readFileSync(await d3.path()).slice(0, 2).toString() === 'PK', '3MF תקין');
   await pg.selectOption('#scale', '2000'); await pg.waitForFunction(() => document.body.dataset.ready.includes(':2000:'));
   ok((await pg.textContent('#facts')).includes('אריחים'), 'קנה מידה גדול מהמשטח מדווח כאריחים');
-  await pg.click('.plan:has-text("תמל/2024") >> nth=-1'); await pg.waitForFunction(() => document.body.dataset.ready.startsWith('tamal-2024'));
+  await pg.click('.topic:has-text("התחדשות")'); await pg.click('.plan:has-text("תמל/2024")'); await pg.waitForFunction(() => document.body.dataset.ready.startsWith('tamal-2024'));
   ok(location => true, ''); ok((await pg.textContent('#details')).includes('קווי קומות'), 'רשימת הפרטים');
   // מהתב"ע לתוכנית הבינוי שבתוכה, ובחזרה
   await pg.click('#related button'); await pg.waitForFunction(() => document.body.dataset.ready.startsWith('tb-1887'), null, { timeout:90000 });
@@ -25,7 +25,21 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split
   ok((await pg.textContent('#notes')).includes('ארבעת החוטים'), 'ארבעת החוטים'); ok(await pg.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), 'בלי גלילה גם בתוכנית בינוי');
   const [s3] = await Promise.all([pg.waitForEvent('download'), pg.click('#dl3mf')]); ok(s3.suggestedFilename() === 'tb-1887-1-1000.3mf' && fs.readFileSync(await s3.path()).slice(0, 2).toString() === 'PK', '3MF של תוכנית הבינוי');
   const [sz] = await Promise.all([pg.waitForEvent('download'), pg.click('#dlStl')]); ok(sz.suggestedFilename() === 'tb-1887-1-1000-stl.zip', 'STL של תוכנית הבינוי');
+  // לחיצה על מבנה פותחת את כרטיס הזכויות לפי טבלה 5
+  const tap = async () => { const bx = await pg.locator('#view canvas').boundingBox(); for(const [fx, fy] of [[.5, .5], [.45, .55], [.55, .45], [.5, .62], [.42, .48]]){ await pg.mouse.click(bx.x + bx.width * fx, bx.y + bx.height * fy); if(await pg.locator('#card').isVisible()) return true; } return false; };
+  ok(await tap(), 'כרטיס נפתח בלחיצה על בניין'); ok((await pg.textContent('#card')).includes('טבלה 5') && (await pg.textContent('#card')).includes('בתוכנית הבינוי'), 'הכרטיס מציג את טבלה 5 ואת תוכנית הבינוי');
+  await pg.click('#card .x'); ok(!(await pg.locator('#card').isVisible()), 'הכרטיס נסגר');
+  // השוואה לתב"ע: ליד, ובתוך
+  await pg.click('[data-cmp="side"]'); ok((await pg.textContent('#legend')).includes('מגורים') && (await pg.textContent('#legend')).includes('לא נכנסים לקובץ'), 'ליד התב"ע: מקרא הייעודים');
+  await pg.click('[data-cmp="in"]'); ok(location => true, ''); ok((await pg.textContent('#legend')).includes('השקוף'), 'בתוך התב"ע');
+  await pg.click('[data-cmp="none"]');
+  // שכבה שמכבים חוזרת לריצוף
+  ok((await pg.locator('.layer').count()) >= 15 && (await pg.locator('.layer.off').count()) >= 5, 'רשימת השכבות, ופרטים קטנים כבויים');
+  await pg.evaluate(() => { document.body.dataset.ready = ''; }); await pg.click('input[data-layer="fire"]'); await pg.waitForFunction(() => document.body.dataset.ready.startsWith('tb-1887'), null, { timeout:90000 });
+  ok(await pg.locator('input[data-layer="fire"]').evaluate(i => !i.checked && i.closest('.layer').classList.contains('off')), 'רחבת כיבוי אש כובתה');
+  ok((await pg.textContent('#glossary')).includes('3MF') && (await pg.textContent('#fileHelp')).includes('Bambu Studio'), 'מילון והסבר לקבצים');
   await pg.click('[data-look="plate"]'); await pg.click('#related button'); await pg.waitForFunction(() => document.body.dataset.ready.startsWith('tamal-2024'));
+  ok(await tap(), 'כרטיס נפתח בלחיצה על נפח בתב"ע'); ok((await pg.textContent('#card')).includes('תא שטח'), 'כרטיס התב"ע מציג תא שטח');
   ok(!errs.length, 'שגיאות בדף: ' + errs.join(' | '));
   console.log(process.exitCode ? 'בדיקת המסך נכשלה' : 'בדיקת המסך עברה');
   await b.close(); srv.close();

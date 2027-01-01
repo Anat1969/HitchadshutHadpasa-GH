@@ -7,9 +7,15 @@ import { PRINTERS } from './lib/print-standard.mjs';
 import { partList, siteGroups } from './lib/parts.mjs';
 import { buildSite } from './lib/site-engine.mjs';
 import { to3MFGroups } from './lib/export.mjs';
+import { wgsToItm } from './lib/itm.mjs';
+import { landUseColor, landUseLabel } from './standard/urban-standard.mjs';
 
 const get = async p => { try{ const r = await fetch(new URL(p, import.meta.url)); return r.ok ? await r.json() : null; }catch(e){ return null; } };
-let ready = null, plans = [], engine = null, last = null, sites = null;
+let ready = null, plans = [], engine = null, last = null, sites = null, rightsIndex = {};
+// טבלה 5 של התוכנית: הזכויות לכל תא שטח. נטענת פעם אחת לתוכנית.
+const rightsCache = new Map();
+async function rights(slug){ if(!rightsIndex[slug]) return null; if(!rightsCache.has(slug)) rightsCache.set(slug, await get(`data/table5/${slug}.json`)); return rightsCache.get(slug); }
+const flat = m => ({ positions:m.positions, numProp:m.numProp, indices:m.indices });
 const cache = new Map();
 const newEngine = () => createEngine(Module, { locateFile:() => new URL('vendor/manifold.wasm', import.meta.url).href });
 async function init(){
@@ -17,6 +23,7 @@ async function init(){
   const files = { 'data/renewal-twin.json':a, 'data/taba-volumes.json':b };
   plans = loadPlans(p => files[p]);
   sites = (await get('data/sites/index.json')) || { sites:[], byTaba:{} };
+  rightsIndex = (await get('data/table5/index.json')) || {};
   const first = [];
   for(const s of sites.sites) first.push({ kind:'site', number:s.number, slug:s.slug, title:s.title, stage:s.status, units:null, src:s.source, missing:null, group:'site', groupLabel:'תוכניות בינוי', volumes:[], tik:s.tik, taba:s.taba, buildings:s.buildings });
   plans = [...first, ...plans];   // תוכניות הבינוי ראשונות ברשימה
@@ -36,17 +43,23 @@ self.onmessage = async e => {
       engine = await newEngine();   // מופע חדש לכל בנייה: הזיכרון של הקודמת משתחרר
       if(plan.kind === 'site'){
         if(!cache.has(plan.slug)) cache.set(plan.slug, { model:await get(`data/sites/${plan.tik}/model.json`), floors:await get(`data/sites/${plan.tik}/floors.json`) });
-        const d = cache.get(plan.slug), m = buildSite(engine, { plan, model:d.model, floors:d.floors }, { printer, scale:o.scale });
+        const d = cache.get(plan.slug), tp = plans.find(q => q.kind !== 'site' && q.number === plan.taba);
+        // נפחי התב"ע, ברשת של תוכנית הבינוי: להשוואה במסך
+        const taba = tp ? { volumes:tp.volumes.map(v => ({ cat:v.cat, base:v.base, top:v.top, lot:v.lot, ring:v.ring.map(q => { const [E, N] = wgsToItm(q[0], q[1]); return [E - d.model.e0, N - d.model.n0]; }) })) } : null;
+        const m = buildSite(engine, { plan, model:d.model, floors:d.floors, taba }, { printer, scale:o.scale, layers:o.layers || {} });
         last = { m, printer, o };
-        const parts = partList(m, engine).map(p => ({ key:p.key, name:p.name, color:p.color, f:p.f, group:p.group, positions:p.mesh.positions, numProp:p.mesh.numProp, indices:p.mesh.indices }));
+        const parts = partList(m, engine).map(p => ({ key:p.key, name:p.name, color:p.color, f:p.f, group:p.group, ...flat(p.mesh) }));
+        const ghost = Object.entries(m.ghost).map(([key, g]) => ({ key, group:'taba', name:landUseLabel(m.ghostMeta[key].cat), color:landUseColor(m.ghostMeta[key].cat), ...flat(engine.mesh(g)) }));
         return self.postMessage({ id, model:{ kind:'site', scale:m.scale, autoScale:m.autoScale, angle:m.angle, size:m.size, fits:m.fits, tiles:m.tiles, used:m.used, notes:m.notes, stats:m.stats,
-          hasCtx:false, realSize:m.realSize, context:null, filaments:m.filaments, counts:m.counts, swaps:m.swaps }, parts });
+          hasCtx:false, realSize:m.realSize, context:null, filaments:m.filaments, counts:m.counts, swaps:m.swaps, layers:m.layers, picks:m.picks, frame:m.frameRings, ghostOut:m.ghostOut,
+          rights:tp ? await rights(tp.slug) : null, tabaNumber:plan.taba }, parts, ghost });
       }
       const m = engine.build(plan, x.ctx, x.lots, { printer, scale:o.scale, state:o.state });
       last = { m, printer, o };
       const parts = partList(m, engine).map(p => ({ key:p.key, name:p.name, color:p.color, positions:p.mesh.positions, numProp:p.mesh.numProp, indices:p.mesh.indices }));
       return self.postMessage({ id, model:{ scale:m.scale, autoScale:m.autoScale, angle:m.angle, size:m.size, fits:m.fits, tiles:m.tiles, used:m.used, notes:m.notes, stats:m.stats,
-        hasCtx:m.hasCtx, realSize:m.realSize, context:x.ctx ? { source:x.ctx.source, fetched:x.ctx.fetched, license:x.ctx.license } : null }, parts });
+        hasCtx:m.hasCtx, realSize:m.realSize, context:x.ctx ? { source:x.ctx.source, fetched:x.ctx.fetched, license:x.ctx.license } : null,
+        picks:o.state === 'existing' ? [] : plan.volumes.map(v => ({ key:'use:' + v.cat, cat:v.cat, lots:[v.lot], base:v.base, top:v.top, rings:[v.ring.map(m.toMM)] })), rights:await rights(plan.slug), tabaNumber:plan.number }, parts });
     }
     if(type === 'file' && last){
       const { m, printer } = last, name = `${m.plan.slug}-1-${m.scale}`;
