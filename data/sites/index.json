@@ -1,0 +1,429 @@
+{
+ "source": "PLANS-GH: data/building-twin.json, layers/<תיק>/",
+ "built": "2027-01-01",
+ "sites": [
+  {
+   "tik": "1887",
+   "slug": "tb-1887",
+   "number": "תב/1887",
+   "taba": "תמל/2024",
+   "title": "נאות ספיר",
+   "place": "רובע ה'",
+   "status": "אושרה",
+   "source": "חלקי הבניין במודל (תוכנית הקומה הטיפוסית במצגת), גבהים מהחתכים בחוברת העיצוב, גרעינים מהשרטוט 4215-J-1",
+   "buildings": 7
+  }
+ ],
+ "byTaba": {
+  "603-0811588": [
+   {
+    "number": "תב/1713",
+    "tik": "1810",
+    "place": "רובע מיוחד, מגרש 618",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   },
+   {
+    "number": "תב/1735",
+    "tik": "1815",
+    "place": "רובע מיוחד, מגרש 619",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   },
+   {
+    "number": "תב/1743",
+    "tik": "1747",
+    "place": "רובע מיוחד",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   },
+   {
+    "number": "תב/1744",
+    "tik": "1744",
+    "place": "רובע מיוחד, מגרש 614, 615, 616, 617",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   },
+   {
+    "number": "תב/1745",
+    "tik": "1749",
+    "place": "רובע מיוחד, מגרש 602, 603, 604, 605",
+    "status": "אושרה",
+    "level": "drawing",
+    "slug": null
+   },
+   {
+    "number": "תב/1800",
+    "tik": "1800",
+    "place": "רובע מיוחד, מגרש 625, 626",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   },
+   {
+    "number": "תב/1811",
+    "tik": "1811",
+    "place": "רובע מיוחד, מגרש 601",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   },
+   {
+    "number": "תב/1813",
+    "tik": "1813",
+    "place": "מגרש 620",
+    "status": "בהכנה",
+    "level": "taba",
+    "slug": null
+   },
+   {
+    "number": "תב/1876",
+    "tik": "1876",
+    "place": "רובע מיוחד, מגרש 618",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   }
+  ],
+  "112/101/02/3": [
+   {
+    "number": "תב/1732",
+    "tik": "1732",
+    "place": "מרינה, מגרש 46, 51",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   },
+   {
+    "number": "תב/1815",
+    "tik": "1807",
+    "place": "מרינה, מגרש 50, 45",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   },
+   {
+    "number": "תב/1816",
+    "tik": "1808",
+    "place": "מרינה, מגרש 52, 47",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   },
+   {
+    "number": "תב/1871",
+    "tik": "1871",
+    "place": "מרינה, מגרש 42, 43, 44",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   }
+  ],
+  "603-0262121": [
+   {
+    "number": "תב/1714",
+    "tik": "1714",
+    "place": "רובע ט\"ו, מגרש 18",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   }
+  ],
+  "תמל/2021": [
+   {
+    "number": "תב/1728",
+    "tik": "1728",
+    "place": "מגרש 201, 202, 203, 204, 205, 206",
+    "status": "בהכנה",
+    "level": "taba",
+    "slug": null
+   },
+   {
+    "number": "תב/1888",
+    "tik": "1888",
+    "place": "רובע ח'",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   }
+  ],
+  "603-0735282": [
+   {
+    "number": "תב/1730",
+    "tik": "1754",
+    "place": "סיטי, מגרש 142",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   },
+   {
+    "number": "תב/1824",
+    "tik": "1809",
+    "place": "סיטי, מגרש 141",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   }
+  ],
+  "44/101/02/3": [
+   {
+    "number": "תב/1736",
+    "tik": "1754",
+    "place": "חוף הים, מגרש 6",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   },
+   {
+    "number": "תב/1802",
+    "tik": "1802",
+    "place": "ריביירה",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   },
+   {
+    "number": "תב/1832",
+    "tik": "1832",
+    "place": "רובע ט\"ו, מגרש 6",
+    "status": "בהכנה",
+    "level": "taba",
+    "slug": null
+   }
+  ],
+  "603-0317784": [
+   {
+    "number": "תב/1739",
+    "tik": "1753",
+    "place": "ט\"ז, מגרש 4",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   }
+  ],
+  "תמל/1062": [
+   {
+    "number": "תב/1750",
+    "tik": "1778",
+    "place": "פארק לכיש, מגרש 27, 29, 32",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   },
+   {
+    "number": "תב/1803",
+    "tik": "1803",
+    "place": "פארק לכיש, מגרש 503",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   },
+   {
+    "number": "תב/1804",
+    "tik": "1804",
+    "place": "פארק לכיש, מגרש 504",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   },
+   {
+    "number": "תב/1844",
+    "tik": "1844",
+    "place": "פארק לכיש, מגרש 502",
+    "status": "אושרה",
+    "level": "drawing",
+    "slug": null
+   },
+   {
+    "number": "תב/2002",
+    "tik": "2002",
+    "place": "פארק לכיש, מגרש 19",
+    "status": "בטיפול",
+    "level": "bim",
+    "slug": null
+   }
+  ],
+  "126/101/02/3": [
+   {
+    "number": "תב/1830",
+    "tik": "1830",
+    "place": "החווה החקלאית, מגרש 9",
+    "status": "בהכנה",
+    "level": "taba",
+    "slug": null
+   }
+  ],
+  "3/124/03/3": [
+   {
+    "number": "תב/1841",
+    "tik": "1841",
+    "place": "רובע מיוחד, מגרש 301",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   }
+  ],
+  "603-0477232": [
+   {
+    "number": "תב/1845",
+    "tik": "1845",
+    "place": "מע\"ר דרום, מגרש 106, 33",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   },
+   {
+    "number": "תב/1862",
+    "tik": "1862",
+    "place": "מע\"ר דרום, מגרש 5",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   },
+   {
+    "number": "תב/1863",
+    "tik": "1863",
+    "place": "מע\"ר דרום, מגרש 1",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   },
+   {
+    "number": "תב/1873",
+    "tik": "1873",
+    "place": "מע\"ר דרום, מגרש 23",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   },
+   {
+    "number": "תב/1880",
+    "tik": "1880",
+    "place": "מע\"ר דרום, מגרש 11",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   },
+   {
+    "number": "תב/1886",
+    "tik": "1886",
+    "place": "מע\"ר דרום, מגרש 2",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   },
+   {
+    "number": "תב/1908",
+    "tik": "1908",
+    "place": "מע\"ר דרום",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   }
+  ],
+  "603-0394320": [
+   {
+    "number": "תב/1847",
+    "tik": "1847",
+    "place": "רובע א', מגרש 24",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   }
+  ],
+  "603-0590729": [
+   {
+    "number": "תב/1885",
+    "tik": "1885",
+    "place": "רובע ב'",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   }
+  ],
+  "תמל/2024": [
+   {
+    "number": "תב/1887",
+    "tik": "1887",
+    "place": "רובע ה'",
+    "status": "אושרה",
+    "level": "drawing",
+    "slug": "tb-1887"
+   }
+  ],
+  "14/118/03/3": [
+   {
+    "number": "תב/1901",
+    "tik": "1901",
+    "place": "חוף י\"א, גוש 2791 חלקה 2172",
+    "status": "אושרה",
+    "level": "taba",
+    "slug": null
+   }
+  ],
+  "47/101/02/3": [
+   {
+    "number": "תב/1902",
+    "tik": "1902",
+    "place": "חנ\"י",
+    "status": "אושרה",
+    "level": "none",
+    "slug": null
+   }
+  ],
+  "603-1308642": [
+   {
+    "number": "תב/1909",
+    "tik": "1909",
+    "place": "רובע א'",
+    "status": "בהכנה",
+    "level": "concept",
+    "slug": null
+   }
+  ],
+  "603-0391219": [
+   {
+    "number": "תב/1910",
+    "tik": "1910",
+    "place": "רובע א'",
+    "status": "בטיפול",
+    "level": "taba",
+    "slug": null
+   }
+  ],
+  "תמל/2047": [
+   {
+    "number": "תב/1911",
+    "tik": "1911",
+    "place": "רובע ב'",
+    "status": "בטיפול",
+    "level": "drawing",
+    "slug": null
+   }
+  ],
+  "תמל/2022": [
+   {
+    "number": "תב/1912",
+    "tik": "1912",
+    "place": "רובע ב'",
+    "status": "בטיפול",
+    "level": "taba",
+    "slug": null
+   }
+  ],
+  "תמל/2023": [
+   {
+    "number": "תב/1913",
+    "tik": "1913",
+    "place": "אחד העם",
+    "status": "בטיפול",
+    "level": "drawing",
+    "slug": null
+   }
+  ]
+ }
+}

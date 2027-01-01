@@ -37,20 +37,22 @@
     <div class="headline">
       <h1 id="title">בוחרים תוכנית, ומקבלים קובץ אחד להדפסה</h1>
       <p id="subtitle">הנפחים, הקרקע והקו הכחול בגוף אטום אחד, בקנה המידה הגדול ביותר שנכנס למדפסת.</p>
+      <div id="related" class="related"></div>
     </div>
     <div id="view" class="view" tabindex="0" aria-label="תצוגה מקדימה של המודל">
       <div id="busy" class="busy" hidden>בונה את הגוף</div>
       <div class="view-tools">
-        <div class="seg" role="group" aria-label="מצב">
+        <div class="seg taba-only" role="group" aria-label="מצב">
           <span class="seg-name">מצב</span>
           <button data-state="planned" class="on">מתוכנן</button>
           <button data-state="existing">היום</button>
         </div>
         <div class="seg" role="group" aria-label="תצוגה">
           <span class="seg-name">תצוגה</span>
-          <button data-look="use" class="on">צבעי הייעוד</button>
+          <button data-look="use" class="on">צבעים</button>
           <button data-look="print">כפי שיודפס</button>
-          <button data-look="under">תחתית</button>
+          <button data-look="under" class="taba-only">תחתית</button>
+          <button data-look="plate" class="site-only">הלוח לבד</button>
         </div>
       </div>
       <div id="legend" class="legend"></div>

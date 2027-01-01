@@ -9,7 +9,7 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split
   const ok = (c, m) => { if(!c){ console.log('נכשל:', m); process.exitCode = 1; } };
   await pg.goto('http://localhost:4311/'); await pg.waitForFunction(() => document.body.dataset.ready, null, { timeout:60000 });
   ok((await pg.textContent('#title')).includes('המרינה'), 'ברירת המחדל היא המרינה');
-  ok((await pg.locator('.plan').count()) === 28, '28 תוכניות ברשימה');
+  ok((await pg.locator('.plan').count()) === 29, '28 תוכניות ותוכנית בינוי אחת ברשימה');
   ok((await pg.textContent('#facts')).includes('בחתיכה אחת'), 'נכנס בחתיכה אחת');
   ok(await pg.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), 'המסך בלי גלילה');
   const [dl] = await Promise.all([pg.waitForEvent('download'), pg.click('#dlStl')]); const f = await dl.path(), u = fs.readFileSync(f);
@@ -17,8 +17,15 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split
   const [d3] = await Promise.all([pg.waitForEvent('download'), pg.click('#dl3mf')]); ok(fs.readFileSync(await d3.path()).slice(0, 2).toString() === 'PK', '3MF תקין');
   await pg.selectOption('#scale', '2000'); await pg.waitForFunction(() => document.body.dataset.ready.includes(':2000:'));
   ok((await pg.textContent('#facts')).includes('אריחים'), 'קנה מידה גדול מהמשטח מדווח כאריחים');
-  await pg.click('.plan:has-text("נאות ספיר")'); await pg.waitForFunction(() => document.body.dataset.ready.startsWith('tamal-2024'));
+  await pg.click('.plan:has-text("תמל/2024") >> nth=-1'); await pg.waitForFunction(() => document.body.dataset.ready.startsWith('tamal-2024'));
   ok(location => true, ''); ok((await pg.textContent('#details')).includes('קווי קומות'), 'רשימת הפרטים');
+  // מהתב"ע לתוכנית הבינוי שבתוכה, ובחזרה
+  await pg.click('#related button'); await pg.waitForFunction(() => document.body.dataset.ready.startsWith('tb-1887'), null, { timeout:90000 });
+  ok((await pg.textContent('#title')).includes('תוכנית הבינוי'), 'כותרת תוכנית הבינוי'); ok((await pg.textContent('#facts')).includes('בניינים נשלפים'), 'בניינים נשלפים');
+  ok((await pg.textContent('#notes')).includes('ארבעת החוטים'), 'ארבעת החוטים'); ok(await pg.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), 'בלי גלילה גם בתוכנית בינוי');
+  const [s3] = await Promise.all([pg.waitForEvent('download'), pg.click('#dl3mf')]); ok(s3.suggestedFilename() === 'tb-1887-1-1000.3mf' && fs.readFileSync(await s3.path()).slice(0, 2).toString() === 'PK', '3MF של תוכנית הבינוי');
+  const [sz] = await Promise.all([pg.waitForEvent('download'), pg.click('#dlStl')]); ok(sz.suggestedFilename() === 'tb-1887-1-1000-stl.zip', 'STL של תוכנית הבינוי');
+  await pg.click('[data-look="plate"]'); await pg.click('#related button'); await pg.waitForFunction(() => document.body.dataset.ready.startsWith('tamal-2024'));
   ok(!errs.length, 'שגיאות בדף: ' + errs.join(' | '));
   console.log(process.exitCode ? 'בדיקת המסך נכשלה' : 'בדיקת המסך עברה');
   await b.close(); srv.close();

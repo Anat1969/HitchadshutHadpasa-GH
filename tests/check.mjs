@@ -7,7 +7,9 @@ import { fileURLToPath } from 'node:url';
 import Module from '../vendor/manifold.js';
 import { createEngine } from '../lib/print-engine.mjs';
 import { loadPlans, decodeContext } from '../lib/plans.mjs';
-import { toSTL, to3MF } from '../lib/export.mjs';
+import { toSTL, to3MF, to3MFGroups } from '../lib/export.mjs';
+import { buildSite } from '../lib/site-engine.mjs';
+import { partList as pl2, siteGroups } from '../lib/parts.mjs';
 import { PRINTERS, SCALES, LIMITS } from '../lib/print-standard.mjs';
 import { partList } from '../lib/parts.mjs';
 
@@ -49,5 +51,21 @@ for(const pr of PRINTERS) for(const plan of plans){
   if(m.fits || tiles.length < 2) bad('אריחים: ציפיתי לכמה אריחים');
   for(const t of tiles){ const b = t.solid.boundingBox(); if(b.max[0] - b.min[0] > pr.x || b.max[1] - b.min[1] > pr.y) bad('אריח גדול מהמשטח'); const e = stlClosed(toSTL(engine.mesh(t.solid))); if(e) bad('אריח:', e); }
 }
-console.log(fail ? `נכשלו ${fail} בדיקות` : `עבר: ${n} מודלים, ${plans.length} תוכניות, ${PRINTERS.length} מדפסות. פרט מזערי ${LIMITS.minFeature} מ"מ.`);
+// תוכניות בינוי: לוח אטום אחד, כל בניין גוף אטום אחד, הכול נכנס למשטח, והבניין נכנס לשקע שלו
+const sites = (read('data/sites/index.json') || { sites:[] }).sites;
+for(const s of sites) for(const pr of PRINTERS.filter(p => ['220', '256', 'x2d-dual'].includes(p.id))){
+  engine = await createEngine(Module);
+  const m = buildSite(engine, { plan:s, model:read(`data/sites/${s.tik}/model.json`), floors:read(`data/sites/${s.tik}/floors.json`) }, { printer:pr, scale:'auto' }), tag = `${s.slug} ${pr.id} 1:${m.scale}`; n++;
+  if(!m.stats.watertight) bad(tag, 'לא אטום');
+  if(m.stats.bodies !== 1) bad(tag, 'הלוח אינו גוף אחד:', m.stats.bodies);
+  if(m.stats.buildingBodies.some(b => b !== 1)) bad(tag, 'בניין שאינו גוף אחד', m.stats.buildingBodies.join(','));
+  if(!m.fits) bad(tag, 'לא נכנס למשטח'); if(!SCALES.includes(m.scale)) bad(tag, 'קנה מידה מחוץ לסולם');
+  if(m.solid.boundingBox().min[2] < -1e-6) bad(tag, 'יורד מתחת למשטח');
+  if(m.bodies.length !== s.buildings) bad(tag, 'מספר הבניינים', m.bodies.length, 'מול', s.buildings);
+  for(const q of m.bodies){ if(m.parts[q].intersect(m.plate).volume() > 0.5) bad(tag, q, 'חודר ללוח: אין מרווח בשקע'); const e = stlClosed(toSTL(engine.mesh(m.parts[q]))); if(e) bad(tag, q, 'STL:', e); }
+  { const e = stlClosed(toSTL(engine.mesh(m.plate))); if(e) bad(tag, 'לוח STL:', e); }
+  const fs4 = new Set(Object.values(m.meta).map(x => x.f)); if([...fs4].some(f => ![1, 2, 3, 4].includes(f))) bad(tag, 'חלק בלי חוט');
+  const g = siteGroups(m, engine), z = to3MFGroups(g, s.title); if(z[0] !== 0x50 || g.length !== 1 + s.buildings) bad(tag, '3MF: פריטים', g.length);
+}
+console.log(fail ? `נכשלו ${fail} בדיקות` : `עבר: ${n} מודלים, ${plans.length} תוכניות, ${sites.length} תוכניות בינוי, ${PRINTERS.length} מדפסות. פרט מזערי ${LIMITS.minFeature} מ"מ.`);
 process.exit(fail ? 1 : 0);
