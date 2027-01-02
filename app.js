@@ -149,7 +149,7 @@ function panel(){
   $('subtitle').textContent = `${p.number} · ${STAGE[p.stage] || 'סטטוס לבדיקה'}${p.units ? ' · ' + num(p.units) + ' דירות' : ''} · ${num(model.realSize[0])} על ${num(model.realSize[1])} מ' במציאות`;
   document.title = `${p.title} להדפסה · מדפיסים תוכנית`;
   const [x, y, z] = model.size, st = model.stats, h = Math.floor(st.hours), m = Math.round((st.hours - h) * 60);
-  related(p);
+  related(p); docs(p);
   if(model.kind === 'site') return sitePanel(p, x, y, z, st, h, m);
   const fit = model.split ? '<b class="ok">נכנס למשטח: לוח וחלקים נשלפים</b>' : model.fits ? '<b class="ok">נכנס למשטח, בחתיכה אחת</b>' : `<b class="bad">גדול מהמשטח: ${model.tiles.nx * model.tiles.ny} אריחים</b>`;
   $('facts').innerHTML = `
@@ -178,6 +178,22 @@ function related(p){
   if(!p.related.length) return;
   const n = document.createElement('span'); n.className = 'rel-name'; n.textContent = 'תוכניות בינוי בתב"ע'; box.append(n);
   for(const r of p.related) go(`${r.number}${r.place ? ' · ' + r.place.replace(/^.*?, /, '') : ''}`, r.slug, LEVEL[r.level] + (r.slug ? ': למודל ההדפסה' : ''));
+}
+// מסמכי המקור של התוכנית: הוראות ותשריט של התב"ע, ותוכנית האדריכל של תוכנית הבינוי. כל מסמך נפתח בחלון נפרד.
+let DOCS = null; const docsReady = fetch('data/docs/index.json').then(r => r.ok ? r.json() : null).catch(() => null).then(d => { DOCS = d || { taba:{}, site:{} }; });
+function openDoc(e){ const a = e.currentTarget, w = Math.min(1200, screen.availWidth - 80), h = Math.min(900, screen.availHeight - 80);
+  const win = window.open(a.href, 'doc' + a.dataset.i, `popup=yes,width=${w},height=${h},left=${Math.round((screen.availWidth - w) / 2)},top=${Math.round((screen.availHeight - h) / 2)},resizable=yes,scrollbars=yes`);
+  if(win){ e.preventDefault(); win.focus(); } }   // אם הדפדפן חסם את החלון, הקישור נפתח בלשונית חדשה
+async function docs(p){
+  const box = $('docs'); box.textContent = ''; await docsReady; if(plans.find(q => q.slug === S.slug) !== p) return;
+  const groups = [], tabaOf = num => plans.find(q => q.kind !== 'site' && q.number === num);
+  if(p.kind === 'site'){ groups.push(['site', 'תוכנית האדריכל', DOCS.site[p.slug]]); const t = tabaOf(p.taba); groups.push(['taba', `התב"ע ${p.taba}`, t && DOCS.taba[t.slug]]); }
+  else { groups.push(['taba', 'התב"ע', DOCS.taba[p.slug]]); for(const r of p.related) if(r.slug) groups.push(['site', `תוכנית הבינוי ${r.number}`, DOCS.site[r.slug]]); }
+  let i = 0;
+  for(const [kind, name, list] of groups){ if(!list || !list.length) continue;
+    const n = document.createElement('span'); n.className = 'rel-name'; n.textContent = (i ? '' : 'מסמכי מקור · ') + name; box.append(n);
+    for(const d of list){ const a = document.createElement('a'); a.className = 'doc ' + kind; a.href = d.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = d.title; a.title = (d.note ? d.note + ' ' : '') + 'נפתח בחלון נפרד'; a.dataset.i = i++; a.onclick = openDoc; box.append(a); } }
+  if(!i && p.kind){ const n = document.createElement('span'); n.className = 'rel-name'; n.textContent = 'מסמכי מקור: עוד לא צורפו לתוכנית הזו'; box.append(n); }
 }
 function sitePanel(p, x, y, z, st, h, m){
   $('title').textContent = `${p.title}: תוכנית הבינוי, בקנה מידה 1:${num(model.scale)}`;

@@ -66,6 +66,10 @@ let nSplit = 0, nColored = 0;
     const g = tabaGroups(m, engine), z = to3MFGroups(g, plan.title); if(z[0] !== 0x50 || g.length !== 1 + Object.keys(m.pieces).length) bad(tag, '3MF: פריטים');
   }
 }
+// מסמכי מקור: כל מסמך של תוכנית בינוי קיים בריפו, ולכל מסמך כותרת וכתובת
+{ const d = read('data/docs/index.json'); if(!d) bad('מסמכי מקור', 'חסר data/docs/index.json');
+  else { for(const slug in d.site) for(const x of d.site[slug]){ if(!x.title || !fs.existsSync(path.join(ROOT, x.url))) bad('מסמכי מקור', slug, 'חסר קובץ או כותרת:', x.url); }
+    for(const slug in d.taba) for(const x of d.taba[slug]) if(!x.title || !/^https:\/\//.test(x.url)) bad('מסמכי מקור', slug, 'כתובת או כותרת חסרה'); } }
 // תוכניות בינוי: לוח אטום אחד, כל בניין גוף אטום אחד, הכול נכנס למשטח, והבניין נכנס לשקע שלו
 const sites = (read('data/sites/index.json') || { sites:[] }).sites;
 for(const s of sites) for(const pr of PRINTERS.filter(p => ['220', '256', 'x2d-dual'].includes(p.id))){

@@ -1,6 +1,6 @@
 // בדיקת המסך: node tests/ui.cjs  (מגיש את הריפו בעצמו, פותח את המרינה, מוריד STL ובודק אותו)
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.resolve(__dirname, '..'), T = { '.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.json':'application/json', '.wasm':'application/wasm', '.svg':'image/svg+xml', '.png':'image/png', '.geojson':'application/json', '.webmanifest':'application/json' };
+const ROOT = path.resolve(__dirname, '..'), T = { '.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.json':'application/json', '.wasm':'application/wasm', '.svg':'image/svg+xml', '.png':'image/png', '.geojson':'application/json', '.webmanifest':'application/json', '.webp':'image/webp', '.pdf':'application/pdf', '.jpg':'image/jpeg' };
 const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if(p === '/') p = '/index.html'; const f = path.join(ROOT, p);
   if(!f.startsWith(ROOT) || !fs.existsSync(f)){ r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type':T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(4311);
 (async () => {
@@ -46,5 +46,12 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split
   ok(await tap(), 'כרטיס נפתח בלחיצה על נפח בתב"ע'); ok((await pg.textContent('#card')).includes('תא שטח'), 'כרטיס התב"ע מציג תא שטח');
   ok(!errs.length, 'שגיאות בדף: ' + errs.join(' | '));
   console.log(process.exitCode ? 'בדיקת המסך נכשלה' : 'בדיקת המסך עברה');
+  // מסמכי מקור: בדף תוכנית הבינוי יש תוכנית אדריכל, הוראות ותשריט, ולחיצה פותחת חלון נפרד
+  await pg.goto('http://localhost:4311/' + '?plan=tb-1887'); await pg.waitForFunction(() => document.body.dataset.ready, null, { timeout:90000 }); await pg.waitForSelector('#docs a.doc');
+  { const t = await pg.$$eval('#docs a.doc', l => l.map(a => a.textContent + '|' + a.getAttribute('href')));
+    ok(t.length >= 5, 'מסמכי מקור בדף תוכנית הבינוי: ' + t.length); ok(t.some(x => x.includes('4215-J-1')), 'תוכנית האדריכל ברשימה'); ok(t.some(x => x.includes('horaot.pdf')) && t.some(x => x.includes('tashrit.pdf')), 'הוראות ותשריט ברשימה');
+    const [pop] = await Promise.all([pg.waitForEvent('popup'), pg.click('#docs a.doc.site')]); await pop.waitForURL(/4215-J-1/, { timeout:15000 }).catch(() => {}); ok(/4215-J-1/.test(pop.url()), 'המסמך נפתח בחלון נפרד: ' + pop.url()); const vs = pop.viewportSize(); await pop.close(); }
+  await pg.goto('http://localhost:4311/' + '?plan=tamal-2024'); await pg.waitForFunction(() => document.body.dataset.ready, null, { timeout:90000 }); await pg.waitForSelector('#docs a.doc');
+  ok((await pg.$$eval('#docs a.doc', l => l.length)) >= 5, 'בדף התב"ע: המסמכים שלה ושל תוכנית הבינוי שבתוכה');
   await b.close(); srv.close();
 })().catch(e => { console.log('נכשל:', e.message); process.exit(1); });
